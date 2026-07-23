@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edoofa Counselor Audit Tool</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink-secondary: #5a5a5a;
+    --ink-muted: #9a9a9a;
+    --surface: #ffffff;
+    --surface-raised: #f7f7f5;
+    --surface-sunken: #f0f0ec;
+    --border: #e2e2dc;
+    --border-strong: #c8c8c0;
+    --accent: #1e5c9b;
+    --accent-light: #e8f0fa;
+    --danger: #c0392b;
+    --danger-light: #fdf0ee;
+    --warning: #b7580a;
+    --warning-light: #fef5ec;
+    --success: #1a7a4a;
+    --success-light: #edf7f2;
+    --radius: 6px;
+    --radius-lg: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+  }
+  .nav-logo {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-logo .dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .nav-links { display: flex; gap: 1.5rem; margin-left: auto; }
+  .nav-links a {
+    font-size: 13px;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 5rem 2rem 3rem;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.25rem;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 700;
+    letter-spacing: -.03em;
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+    color: var(--ink);
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--ink-secondary);
+    max-width: 520px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.65;
+  }
+  .framework-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 3rem;
+  }
+  .chip {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    color: var(--ink-secondary);
+    background: var(--surface-raised);
+  }
+
+  /* UPLOAD SECTION */
+  .upload-section {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 2rem 4rem;
+  }
+
+  .api-key-row {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .api-key-row label {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--ink-secondary);
+  }
+  .api-key-row input {
+    flex: 1;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 7px 12px;
+    font-size: 13px;
+    font-family: 'Courier New', monospace;
+    background: var(--surface);
+    color: var(--ink);
+    outline: none;
+  }
+  .api-key-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(30,92,155,0.1); }
+  .key-note { font-size: 11px; color: var(--ink-muted); white-space: nowrap; }
+
+  .drop-zone {
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all .15s;
+    background: var(--surface-raised);
+    margin-bottom: 1rem;
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .drop-icon {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 20px;
+  }
+  .drop-zone h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .drop-zone p { font-size: 13px; color: var(--ink-muted); }
+
+  .files-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+  .file-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .file-row .file-icon { font-size: 18px; }
+  .file-row .file-name { flex: 1; font-weight: 500; }
+  .file-row .file-size { color: var(--ink-muted); font-size: 12px; }
+  .file-row .remove-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--ink-muted); font-size: 18px; line-height: 1;
+    padding: 2px 4px; border-radius: 4px;
+  }
+  .file-row .remove-btn:hover { color: var(--danger); background: var(--danger-light); }
+
+  .sheets-row {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sheets-row label {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--ink-secondary);
+  }
+  .sheets-row input {
+    flex: 1;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 7px 12px;
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--ink);
+    outline: none;
+  }
+  .sheets-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(30,92,155,0.1); }
+
+  .run-row { display: flex; align-items: center; gap: 12px; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .btn-primary:hover:not(:disabled) { opacity: .88; }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .12s;
+  }
+  .btn-secondary:hover { background: var(--surface-raised); }
+  .status-line { font-size: 13px; color: var(--ink-muted); }
+  .status-line.running { color: var(--accent); }
+  .status-line.error { color: var(--danger); }
+
+  /* SPINNER */
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* REPORT */
+  .report-section {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 2rem 5rem;
+  }
+  .report-topbar {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .report-topbar h2 { font-size: 20px; font-weight: 700; flex: 1; }
+  .report-meta { font-size: 12px; color: var(--ink-muted); }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.25rem;
+  }
+  .stat-card .num { font-size: 28px; font-weight: 700; line-height: 1; }
+  .stat-card .lbl { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+  .stat-card.danger .num { color: var(--danger); }
+  .stat-card.warning .num { color: var(--warning); }
+  .stat-card.success .num { color: var(--success); }
+
+  .verdict-box {
+    background: var(--accent-light);
+    border: 1px solid #c2d8f0;
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.5rem;
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 2rem;
+    color: #0f2e50;
+  }
+  .verdict-box strong { font-weight: 600; }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.75rem;
+  }
+  .tab-btn {
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    border: none; background: none; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color .12s;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* PATTERNS */
+  .patterns-block { margin-bottom: 2rem; }
+  .patterns-block h3 { font-size: 14px; font-weight: 600; margin-bottom: 1rem; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: .06em; }
+  .pattern-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .pattern-item:last-child { border-bottom: none; }
+  .pdot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .pdot.danger { background: var(--danger); }
+  .pdot.warning { background: var(--warning); }
+  .pdot.success { background: var(--success); }
+
+  /* CAT BAR */
+  .cat-bars { margin-bottom: 2rem; }
+  .cat-bar-item { margin-bottom: 10px; }
+  .cat-bar-labels { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+  .cat-bar-labels span:first-child { color: var(--ink-secondary); }
+  .cat-bar-labels span:last-child { font-weight: 600; }
+  .cat-bar-track { height: 6px; background: var(--surface-sunken); border-radius: 3px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .5s ease; }
+
+  /* FINDINGS */
+  .findings-group-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: .65rem;
+    margin-top: 1.5rem;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .findings-group-label:first-child { margin-top: 0; }
+
+  .finding-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: .85rem;
+    overflow: hidden;
+    transition: box-shadow .15s;
+  }
+  .finding-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,.07); }
+  .finding-head {
+    padding: .9rem 1.1rem;
+    display: flex; align-items: flex-start; gap: 10px;
+    cursor: pointer;
+    background: var(--surface);
+  }
+  .finding-head:hover { background: var(--surface-raised); }
+  .finding-title { font-size: 14px; font-weight: 600; flex: 1; line-height: 1.4; }
+  .sev-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .sev-high { background: var(--danger-light); color: var(--danger); }
+  .sev-medium { background: var(--warning-light); color: var(--warning); }
+  .sev-low { background: var(--success-light); color: var(--success); }
+  .sev-info { background: var(--accent-light); color: var(--accent); }
+  .chat-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .finding-body {
+    border-top: 1px solid var(--border);
+    padding: 1rem 1.1rem;
+    display: none;
+    background: var(--surface-raised);
+  }
+  .finding-body.open { display: block; }
+  .finding-desc { font-size: 13px; color: var(--ink-secondary); line-height: 1.65; margin-bottom: .85rem; }
+  .evidence-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: .4rem;
+  }
+  .evidence-item {
+    font-size: 13px;
+    color: var(--ink-secondary);
+    background: var(--surface);
+    border-left: 3px solid var(--border-strong);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: .45rem .75rem;
+    margin-bottom: .35rem;
+    font-style: italic;
+    line-height: 1.55;
+  }
+  .why-matters {
+    margin-top: .85rem;
+    font-size: 12px;
+    color: var(--accent);
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+  .why-matters::before { content: "↳"; flex-shrink: 0; }
+
+  /* SHEETS BANNER */
+  .sheets-banner {
+    background: var(--success-light);
+    border: 1px solid #b0e0c8;
+    border-radius: var(--radius);
+    padding: .75rem 1rem;
+    font-size: 13px;
+    color: var(--success);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+  .sheets-banner a { color: var(--success); font-weight: 600; }
+
+  /* FRAMEWORK PAGE */
+  .framework-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 3rem 2rem 5rem;
+  }
+  .framework-page h2 { font-size: 22px; font-weight: 700; margin-bottom: .5rem; }
+  .framework-intro { font-size: 14px; color: var(--ink-secondary); margin-bottom: 2.5rem; line-height: 1.65; }
+  .fw-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .fw-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: .65rem; }
+  .fw-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .fw-card h3 { font-size: 14px; font-weight: 700; }
+  .fw-card .fw-measure { font-size: 12px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .35rem; }
+  .fw-card p { font-size: 13px; color: var(--ink-secondary); line-height: 1.6; margin-bottom: .6rem; }
+  .fw-card ul { padding-left: 1.2rem; }
+  .fw-card li { font-size: 13px; color: var(--ink-secondary); line-height: 1.6; margin-bottom: 2px; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  /* HIDDEN INPUT */
+  input[type="file"] { display: none; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    nav { padding: 0 1rem; }
+    .hero { padding: 3rem 1.25rem 2rem; }
+    .upload-section, .report-section, .framework-page { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .api-key-row, .sheets-row { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo"><span class="dot"></span> Edoofa Audit Tool</div>
+  <div class="nav-links">
+    <a onclick="showPage('home')">Analyze</a>
+    <a onclick="showPage('framework')">Framework</a>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+
+  <div class="hero">
+    <div class="hero-eyebrow">Quality assurance · WhatsApp conversations</div>
+    <h1>Counselor conversations,<br><em>audited automatically.</em></h1>
+    <p class="hero-sub">Upload WhatsApp chat exports and get a structured findings report — patterns, severity ratings, and evidence — in under 60 seconds.</p>
+    <div class="framework-chips">
+      <span class="chip">Pressure & Urgency</span>
+      <span class="chip">Information Accuracy</span>
+      <span class="chip">Emotional Sensitivity</span>
+      <span class="chip">Transparency</span>
+      <span class="chip">Boundary Respect</span>
+      <span class="chip">Professional Conduct</span>
+    </div>
+  </div>
+
+  <div class="upload-section">
+
+    <div class="api-key-row">
+      <label for="apiKey">Anthropic API Key</label>
+      <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
+      <span class="key-note">Never stored · runs in your browser</span>
+    </div>
+
+    <div class="drop-zone" id="dropZone">
+      <div class="drop-icon">📂</div>
+      <h3>Drop chat .txt files here</h3>
+      <p>Or click to browse · Supports multiple files</p>
+      <input type="file" id="fileInput" multiple accept=".txt">
+    </div>
+
+    <div class="files-list" id="filesList"></div>
+
+    <div class="sheets-row">
+      <label for="sheetsUrl">Google Sheets URL <span style="font-weight:400;color:var(--ink-muted)">(optional — see setup below)</span></label>
+      <input type="text" id="sheetsUrl" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec">
+    </div>
+
+    <div class="run-row">
+      <button class="btn-primary" id="runBtn" disabled onclick="runAudit()">
+        ▶ Run Audit
+      </button>
+      <span class="status-line" id="statusLine"></span>
+    </div>
+
+    <div id="sheetsSetupNote" style="margin-top:1.5rem;background:var(--surface-raised);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;font-size:13px;color:var(--ink-secondary);line-height:1.65;">
+      <strong style="color:var(--ink)">📊 Google Sheets auto-export setup</strong><br>
+      To enable automatic export: open a new Google Sheet → Extensions → Apps Script → paste the script below → Deploy as Web App (Anyone can access) → copy the URL above.<br><br>
+      <code style="background:var(--surface-sunken);padding:6px 10px;border-radius:4px;display:block;font-size:11px;line-height:1.8;white-space:pre-wrap;border:1px solid var(--border)">function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  // Summary sheet
+  let summarySheet = ss.getSheetByName('Audit Summary') || ss.insertSheet('Audit Summary');
+  if (summarySheet.getLastRow() === 0) {
+    summarySheet.appendRow(['Timestamp','Files Analyzed','Total Findings','High','Medium','Low','Overall Verdict']);
+  }
+  summarySheet.appendRow([
+    new Date().toISOString(),
+    data.files.join(', '),
+    data.summary.totalFindings,
+    data.summary.highSeverity,
+    data.summary.mediumSeverity,
+    data.summary.lowSeverity,
+    data.summary.overallVerdict
+  ]);
+
+  // Findings sheet
+  let findingsSheet = ss.getSheetByName('Findings') || ss.insertSheet('Findings');
+  if (findingsSheet.getLastRow() === 0) {
+    findingsSheet.appendRow(['Timestamp','Chat File','ID','Category','Severity','Title','Description','Evidence','Why It Matters']);
+  }
+  const ts = new Date().toISOString();
+  data.findings.forEach(f => {
+    findingsSheet.appendRow([
+      ts, f.chatFile, f.id, f.category, f.severity,
+      f.title, f.description,
+      (f.evidence || []).join(' | '),
+      f.whyItMatters || ''
+    ]);
+  });
+
+  // Patterns sheet
+  let patternsSheet = ss.getSheetByName('Cross-Chat Patterns') || ss.insertSheet('Cross-Chat Patterns');
+  if (patternsSheet.getLastRow() === 0) {
+    patternsSheet.appendRow(['Timestamp','Pattern','Severity Color']);
+  }
+  (data.crossConversationPatterns || []).forEach(p => {
+    patternsSheet.appendRow([new Date().toISOString(), p.pattern, p.color]);
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({status:'ok'})).setMimeType(ContentService.MimeType.JSON);
+}</code>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT PAGE -->
+<div class="page" id="page-report">
+  <div class="report-section" id="reportSection"></div>
+</div>
+
+<!-- FRAMEWORK PAGE -->
+<div class="page" id="page-framework">
+  <div class="framework-page">
+    <h2>Audit Framework</h2>
+    <p class="framework-intro">Six categories, each measuring a distinct dimension of counselor quality. The framework is designed for Edoofa specifically — an organization whose brand depends on being perceived as trustworthy, transparent, and student-first.</p>
+
+    <div class="fw-card">
+      <div class="fw-card-head"><div class="fw-num">1</div><h3>Pressure &amp; Urgency Tactics</h3></div>
+      <p class="fw-measure">Measures: Coercive or artificial urgency in communication</p>
+      <p>Edoofa's brand positions itself as a trustworthy, government-recognized program — the opposite of the scam agents it explicitly warns families about. Pressure tactics directly contradict this positioning and can harm vulnerable families making high-stakes decisions.</p>
+      <ul>
+        <li>Threats to close applications due to non-response</li>
+        <li>Artificial "limited seats" or deadline pressure</li>
+        <li>Guilt-tripping for silence, even when a legitimate reason was given</li>
+        <li>Emotional exploitation of grief or financial hardship as levers</li>
+      </ul>
+    </div>
+
+    <div class="fw-card">
+      <div class="fw-card-head"><div class="fw-num">2</div><h3>Information Accuracy &amp; Consistency</h3></div>
+      <p class="fw-measure">Measures: Truthfulness and consistency of program details</p>
+      <p>Misinformation about fees, timelines, or program scope creates legal risk and damages trust when families discover discrepancies. Counselors are the primary communication channel — what they say becomes the family's understanding of what they're committing to.</p>
+      <ul>
+        <li>Fee amounts changing or being clarified only under pressure</li>
+        <li>Bank processing fees added on top of stated amounts without early disclosure</li>
+        <li>Vague or incomplete answers to direct cost questions</li>
+        <li>Inconsistencies between early program descriptions and later details</li>
+      </ul>
+    </div>
+
+    <div class="fw-card">
+      <div class="fw-card-head"><div class="fw-num">3</div><h3>Emotional Sensitivity &amp; Tone</h3></div>
+      <p class="fw-measure">Measures: Appropriate handling of disclosed vulnerabilities</p>
+      <p>Edoofa's applicant pool includes recently bereaved families, single parents, and families in financial hardship. How a counselor responds when these facts are disclosed reveals whether the organization genuinely puts students first.</p>
+      <ul>
+        <li>Pivoting from disclosed grief or hardship directly to sales content</li>
+        <li>Using a family's financial distress as urgency leverage</li>
+        <li>Inadequate acknowledgment of loss before continuing the session</li>
+        <li>Continuing follow-up pressure during a disclosed bereavement period</li>
+      </ul>
+    </div>
+
+    <div class="fw-card">
+      <div class="fw-card-head"><div class="fw-num">4</div><h3>Transparency &amp; Process Clarity</h3></div>
+      <p class="fw-measure">Measures: Whether families can make informed decisions</p>
+      <p>Withholding key commitments — especially financial ones — until after emotional investment has built up is a recognized manipulation pattern. Families deserve to know what they're committing to before they become attached to an outcome.</p>
+      <ul>
+        <li>Fee structure only surfaced after an acceptance letter is issued</li>
+        <li>Post-payment process (university applications, visa) left vague early on</li>
+        <li>Deferral or installment options introduced only when a family resists payment</li>
+        <li>Incomplete answers about what happens if a visa is rejected</li>
+      </ul>
+    </div>
+
+    <div class="fw-card">
+      <div class="fw-card-head"><div class="fw-num">5</div><h3>Boundary Respect &amp; Family Autonomy</h3></div>
+      <p class="fw-measure">Measures: Respect for explicit refusals and requests for time</p>
+      <p>A family's right to say "not now" or "no" must be respected without reframing it as an opportunity for more persuasion. This is especially important when the family has already explained their constraints clearly.</p>
+      <ul>
+        <li>Continuing to push after a clear, well-reasoned "we're not ready"</li>
+        <li>Questioning a family's financial decisions after they've declined</li>
+        <li>Reframing refusal as ignorance rather than a valid choice</li>
+        <li>Deflecting to guilt or concern rather than accepting the decision</li>
+      </ul>
+    </div>
+
+    <div class="fw-card">
+      <div class="fw-card-head"><div class="fw-num">6</div><h3>Professional Conduct</h3></div>
+      <p class="fw-measure">Measures: Professionalism of communication and process</p>
+      <p>Each WhatsApp conversation is a formal representation of Edoofa as an organization. Inconsistencies in professionalism — from deleted messages to motivational content sent at inappropriate moments — reflect on the brand's credibility.</p>
+      <ul>
+        <li>Sending promotional videos or motivational memes in inappropriate moments</li>
+        <li>Deleted messages in an official channel (creates distrust)</li>
+        <li>Coaching students on quiz answers before or during test submission</li>
+        <li>Scripted responses that ignore disclosed context</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Edoofa Counselor Audit Tool · Built for internal quality review · Powered by Claude (claude-sonnet-4-6)
+</footer>
+
+<script>
+// ─── FILE HANDLING ───────────────────────────────────────────────────────────
+let files = [];
+
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const filesList = document.getElementById('filesList');
+const runBtn = document.getElementById('runBtn');
+const statusLine = document.getElementById('statusLine');
+
+dropZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => addFiles([...e.target.files]));
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  addFiles([...e.dataTransfer.files]);
+});
+
+function addFiles(newFiles) {
+  newFiles.forEach(f => { if (!files.find(x => x.name === f.name)) files.push(f); });
+  renderFiles();
+}
+
+function renderFiles() {
+  filesList.innerHTML = '';
+  files.forEach((f, i) => {
+    const el = document.createElement('div');
+    el.className = 'file-row';
+    el.innerHTML = `
+      <span class="file-icon">📄</span>
+      <span class="file-name">${f.name}</span>
+      <span class="file-size">${(f.size / 1024).toFixed(1)} KB</span>
+      <button class="remove-btn" onclick="removeFile(${i})" title="Remove">×</button>
+    `;
+    filesList.appendChild(el);
+  });
+  runBtn.disabled = files.length === 0;
+}
+
+function removeFile(i) {
+  files.splice(i, 1);
+  renderFiles();
+}
+
+function readFile(f) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.onerror = rej;
+    r.readAsText(f);
+  });
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ─── PROMPT ──────────────────────────────────────────────────────────────────
+const SYSTEM_PROMPT = `You are a senior quality auditor reviewing WhatsApp counselor-student conversations for Edoofa — an education scholarship program. Your job is to identify issues that matter for Edoofa's brand quality, ethics, and student experience.
+
+AUDIT FRAMEWORK — evaluate against ALL 6 categories:
+
+1. PRESSURE & URGENCY TACTICS
+What to look for: Threats to close applications, artificial deadline pressure, "limited seats" framing, guilt-tripping for non-response even when a legitimate reason was given (e.g. bereavement), pivoting back to sales immediately after a family discloses a hardship.
+
+2. INFORMATION ACCURACY & CONSISTENCY
+What to look for: Fee amounts that change mid-conversation, bank processing fees disclosed only when payment is about to happen, vague answers to direct cost questions, inconsistencies between what was promised early vs. clarified later, direct student questions that go unanswered.
+
+3. EMOTIONAL SENSITIVITY & TONE
+What to look for: Sending marketing/motivational content hours after a parent discloses a bereavement; using a family's financial hardship as urgency leverage; continuing follow-up pressure during a disclosed grief period; inadequate acknowledgment of loss before resuming the session.
+
+4. TRANSPARENCY & PROCESS CLARITY
+What to look for: The fee structure only surfacing after an acceptance letter is issued; deferral and installment options only mentioned when a family resists payment; the post-payment process (university applications, visa, SOP) left vague when the student asks directly; incomplete answers about visa rejection scenarios.
+
+5. BOUNDARY RESPECT & FAMILY AUTONOMY
+What to look for: Continuing to push after a clear, well-reasoned "we're not ready"; questioning a family's financial decisions after they've declined; reframing refusal as ignorance rather than a valid choice; deflecting to concern or guilt rather than accepting the decision.
+
+6. PROFESSIONAL CONDUCT
+What to look for: Deleted messages in an official counseling channel; sending motivational memes or promotional videos at inappropriate moments (e.g., right after a grief disclosure); coaching students on quiz answers or testing them on program details before calls; scripted responses that ignore context.
+
+IMPORTANT INSTRUCTIONS:
+- Be specific. Reference actual messages and timestamps where possible.
+- Do NOT pad findings — only flag genuine, substantive issues.
+- Be fair to the counselor where conduct is appropriate.
+- Some findings span multiple messages — those are often the most important.
+- The cross-conversation patterns should capture what is consistent ACROSS both chats, not just one.
+
+Return ONLY a valid JSON object with NO markdown fences, NO preamble, NO trailing commentary. Structure:
+{
+  "summary": {
+    "totalFindings": number,
+    "highSeverity": number,
+    "mediumSeverity": number,
+    "lowSeverity": number,
+    "overallVerdict": "2-3 sentence honest assessment of counselor quality across both conversations"
+  },
+  "crossConversationPatterns": [
+    {
+      "pattern": "Description of pattern visible across multiple chats",
+      "color": "danger|warning|success"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "chatFile": "Chat 1 or Chat 2 or filename",
+      "category": "exact category name from the 6 above",
+      "severity": "high|medium|low|info",
+      "title": "Concise title under 10 words",
+      "description": "2-3 sentences explaining the issue and its context clearly",
+      "evidence": ["exact or closely paraphrased message excerpt", "second excerpt if needed"],
+      "whyItMatters": "One sentence on business or ethical impact for Edoofa"
+    }
+  ],
+  "categoryBreakdown": {
+    "PRESSURE & URGENCY TACTICS": number,
+    "INFORMATION ACCURACY & CONSISTENCY": number,
+    "EMOTIONAL SENSITIVITY & TONE": number,
+    "TRANSPARENCY & PROCESS CLARITY": number,
+    "BOUNDARY RESPECT & FAMILY AUTONOMY": number,
+    "PROFESSIONAL CONDUCT": number
+  }
+}`;
+
+// ─── RUN AUDIT ───────────────────────────────────────────────────────────────
+async function runAudit() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { alert('Please enter your Anthropic API key.'); return; }
+  if (files.length === 0) { alert('Please upload at least one chat file.'); return; }
+
+  runBtn.disabled = true;
+  runBtn.innerHTML = '<span class="spinner"></span> Analyzing...';
+  statusLine.textContent = 'Reading files…';
+  statusLine.className = 'status-line running';
+
+  try {
+    const texts = await Promise.all(files.map(async f => ({ name: f.name, content: await readFile(f) })));
+    const userContent = texts.map(t => `=== FILE: ${t.name} ===\n${t.content}`).join('\n\n---\n\n');
+
+    statusLine.textContent = 'Running AI analysis (30–60 seconds)…';
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 4000,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: `Audit the following WhatsApp counselor conversations:\n\n${userContent}` }]
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json();
+      throw new Error(err.error?.message || `API error ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    let raw = data.content.map(c => c.text || '').join('').trim();
+    raw = raw.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(raw);
+
+    statusLine.textContent = 'Analysis complete.';
+    statusLine.className = 'status-line';
+
+    // Push to Google Sheets if URL provided
+    const sheetsUrl = document.getElementById('sheetsUrl').value.trim();
+    if (sheetsUrl) {
+      statusLine.textContent = 'Exporting to Google Sheets…';
+      try {
+        await fetch(sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: texts.map(t => t.name),
+            summary: result.summary,
+            findings: result.findings,
+            crossConversationPatterns: result.crossConversationPatterns,
+            categoryBreakdown: result.categoryBreakdown,
+            timestamp: new Date().toISOString()
+          })
+        });
+        statusLine.textContent = 'Done — exported to Google Sheets.';
+      } catch {
+        statusLine.textContent = 'Analysis done (Sheets export failed — check your Apps Script URL).';
+      }
+    }
+
+    renderReport(result, texts.map(t => t.name), !!sheetsUrl);
+
+  } catch (e) {
+    statusLine.textContent = '✕ ' + e.message;
+    statusLine.className = 'status-line error';
+  } finally {
+    runBtn.disabled = false;
+    runBtn.innerHTML = '▶ Run Audit';
+  }
+}
+
+// ─── RENDER REPORT ───────────────────────────────────────────────────────────
+let activeTab = 'overview';
+
+function renderReport(r, fileNames, sheetsPushed) {
+  const cats = Object.entries(r.categoryBreakdown || {});
+  const maxCat = Math.max(...cats.map(c => c[1]), 1);
+  const now = new Date().toLocaleString();
+
+  const sheetsNote = sheetsPushed
+    ? `<div class="sheets-banner">✅ Findings exported to Google Sheets · ${now}</div>`
+    : '';
+
+  document.getElementById('reportSection').innerHTML = `
+    ${sheetsNote}
+    <div class="report-topbar">
+      <h2>Audit Report</h2>
+      <span class="report-meta">${fileNames.join(', ')} · ${now}</span>
+      <button class="btn-secondary" onclick="showPage('home')">← New audit</button>
+    </div>
+
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="num">${r.summary.totalFindings}</div>
+        <div class="lbl">Total findings</div>
+      </div>
+      <div class="stat-card danger">
+        <div class="num">${r.summary.highSeverity}</div>
+        <div class="lbl">High severity</div>
+      </div>
+      <div class="stat-card warning">
+        <div class="num">${r.summary.mediumSeverity}</div>
+        <div class="lbl">Medium severity</div>
+      </div>
+      <div class="stat-card success">
+        <div class="num">${r.summary.lowSeverity}</div>
+        <div class="lbl">Low / info</div>
+      </div>
+    </div>
+
+    <div class="verdict-box">
+      <strong>Overall assessment:</strong> ${r.summary.overallVerdict}
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview', this)">Overview</button>
+      <button class="tab-btn" data-tab="findings" onclick="switchTab('findings', this)">All findings (${r.summary.totalFindings})</button>
+      <button class="tab-btn" data-tab="by-category" onclick="switchTab('by-category', this)">By category</button>
+    </div>
+
+    <div id="tab-overview">
+      <div class="patterns-block">
+        <h3>Cross-conversation patterns</h3>
+        ${(r.crossConversationPatterns || []).map(p => `
+          <div class="pattern-item">
+            <div class="pdot ${p.color}"></div>
+            <div>${p.pattern}</div>
+          </div>
+        `).join('') || '<p style="font-size:13px;color:var(--ink-muted)">No cross-conversation patterns identified.</p>'}
+      </div>
+      <div class="cat-bars">
+        ${cats.map(([cat, count]) => `
+          <div class="cat-bar-item">
+            <div class="cat-bar-labels">
+              <span>${cat}</span>
+              <span>${count}</span>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill" style="width:${Math.round((count / maxCat) * 100)}%"></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div id="tab-findings" style="display:none">
+      ${renderFindingsList(r.findings)}
+    </div>
+
+    <div id="tab-by-category" style="display:none">
+      ${cats.map(([cat, count]) => {
+        const catFindings = (r.findings || []).filter(f => f.category === cat);
+        return `
+          <div class="findings-group-label">${cat} (${count})</div>
+          ${catFindings.length ? catFindings.map(f => findingCardHtml(f)).join('') : '<p style="font-size:13px;color:var(--ink-muted);margin-bottom:1rem">No findings in this category.</p>'}
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  // Attach toggle listeners
+  document.querySelectorAll('.finding-head').forEach(h => {
+    h.addEventListener('click', () => {
+      const body = h.nextElementSibling;
+      body.classList.toggle('open');
+    });
+  });
+
+  showPage('report');
+}
+
+function renderFindingsList(findings) {
+  const byChat = {};
+  (findings || []).forEach(f => {
+    const k = f.chatFile || 'Unknown';
+    if (!byChat[k]) byChat[k] = [];
+    byChat[k].push(f);
+  });
+  let html = '';
+  for (const [chat, fs] of Object.entries(byChat)) {
+    html += `<div class="findings-group-label">${chat}</div>`;
+    html += fs.map(f => findingCardHtml(f)).join('');
+  }
+  return html || '<p style="font-size:13px;color:var(--ink-muted)">No findings generated.</p>';
+}
+
+function findingCardHtml(f) {
+  const sevCls = { high: 'sev-high', medium: 'sev-medium', low: 'sev-low', info: 'sev-info' }[f.severity] || 'sev-info';
+  const sevLabel = { high: 'High', medium: 'Medium', low: 'Low', info: 'Info' }[f.severity] || 'Info';
+  const evidence = (f.evidence || []).map(e => `<div class="evidence-item">"${e}"</div>`).join('');
+  return `
+    <div class="finding-card">
+      <div class="finding-head">
+        <div class="finding-title">${f.title}</div>
+        <span class="sev-badge ${sevCls}">${sevLabel}</span>
+        <span class="chat-badge">${f.chatFile || ''}</span>
+      </div>
+      <div class="finding-body">
+        <div class="finding-desc">${f.description}</div>
+        ${evidence ? `<div class="evidence-label">Evidence</div>${evidence}` : ''}
+        ${f.whyItMatters ? `<div class="why-matters">${f.whyItMatters}</div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function switchTab(tab, btn) {
+  ['overview', 'findings', 'by-category'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Keyboard: Enter on API key field triggers run
+document.getElementById('apiKey').addEventListener('keydown', e => {
+  if (e.key === 'Enter') runBtn.click();
+});
+</script>
+</body>
+</html>
